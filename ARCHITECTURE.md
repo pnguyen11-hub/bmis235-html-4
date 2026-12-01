@@ -73,7 +73,7 @@ The database names, workspace schema version and encrypted backup envelope stay 
 
 Journal checks group split lines by account and debit or credit side, then compare integer cents. Old miss details are recomputed from the answers and keys already saved. The app keeps detected answer errors separate from user-entered mistake categories. A mistake can clear after a successful independent delayed review or after independent success in two later sessions. A new miss reopens it. Sample question variations use fixed, local Accounting rules, with recalculated keys.
 
-The public shell cache advances to `studyflow-shell-1.1.0`. The new worker fills it before activation and removes the old shell only after the update takes effect. IndexedDB remains outside the cache.
+The public shell cache was advanced from `studyflow-shell-1.1.0` to `studyflow-shell-1.1.2` during assignment-home maintenance. The worker fills its new cache before activation and removes the previous shell cache only after activation. For assignment-home navigation, it requests the current published document without using the ordinary HTTP cache, refreshes the saved copy on success, and falls back to that copy if the network request fails. Other shell assets retain the cache-first approach. IndexedDB remains outside the cache, and the study database schema is unchanged.
 
 ## Later services
 
