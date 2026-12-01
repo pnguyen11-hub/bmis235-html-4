@@ -1,5 +1,5 @@
 'use strict';
-const CACHE='studyflow-shell-1.1.0';
+const CACHE='studyflow-shell-1.1.1';
 const ASSETS=['index.html','app.html','style.css','manifest.webmanifest','assets/favicon.svg','assets/icon-192.png','assets/icon-512.png','assets/study-desk.svg','js/shell.js','js/domain/model.js','js/domain/planner.js','js/data/store.js','js/ui.js','js/views/courses.js','js/views/review.js','js/views/planner.js','js/views/insights.js','js/app.js'];
 const shell=new Map(ASSETS.map(path=>[new URL(path,self.registration.scope).href,path]));
 self.addEventListener('install',event=>event.waitUntil((async()=>{
