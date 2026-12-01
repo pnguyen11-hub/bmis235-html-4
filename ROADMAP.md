@@ -2,7 +2,7 @@
 
 ## Current position
 
-Version 1.0 is live on Cloudflare Pages. Version 1.1 improves journal feedback, planner availability, course organization, review sessions, and analytics on the same foundation. [TESTING.md](TESTING.md) tracks release checks and the remaining assignment evidence.
+Version 1.1 is the current release, with the 1.1.2 offline cache maintenance update. The assignment home, core study tools, guest workspace and local data system are implemented. Main and the Cloudflare production branch contain the website. The focus for this submission is the existing study workflow, not additional features. [TESTING.md](TESTING.md) records release checks, later observations and outstanding verification. Versions 2–4 remain future plans.
 ## Version 1 — Works on one device
 
 | Order | Deliverable | Ready when |
@@ -15,7 +15,7 @@ Version 1.0 is live on Cloudflare Pages. Version 1.1 improves journal feedback, 
 | 6 | Finish the PWA, offline flow, backup round trip, mobile layout and accessibility. | A fresh browser can prepare offline access, reopen without network, finish a review and export its work. Verify this on the deployed URL. |
 | 7 | Run technical, course-accuracy, student and classmate tests. Apply and retest a change. Verify Cloudflare. | Record the tested commit, devices, live links and results. The student supplies independent writing, actual feedback and evidence of use. |
 
-The first two study tools are Smart Study Planner and Smart Review. Keep them accessible from the assignment home page as each passes testing. Keep later destinations hidden until they work.
+The two main study tools are Smart Study Planner and Smart Review. Both are linked from the assignment home, alongside the other implemented workspace features. The table above describes the original delivery plan and acceptance targets; it is not a claim that every optional check has passed.
 
 ## Version 2 — AI that uses the student's materials
 
