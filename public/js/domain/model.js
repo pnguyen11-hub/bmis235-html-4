@@ -54,23 +54,108 @@ globalThis.Study = (() => {
     const n=Math.round(numeric(str,'USD')*100);
     return Number.isSafeInteger(n)&&n>=0?n:NaN;
   }
+  const dollars=cents=>'$'+(cents/100).toFixed(2);
+  function journalFeedback(key,input) {
+    const expected=new Map(),entered=new Map();
+    const sides=()=>({debit:0,credit:0});
+    function add(map,account,side,amount){
+      const id=norm(account);
+      if(!map.has(id))map.set(id,{account:account.trim(),...sides()});
+      map.get(id)[side]+=amount;
+    }
+    for(const [account,side,amount] of key)add(expected,account,side,amount);
+    let debit=0,credit=0;
+    for(const row of input){
+      const account=String(row.account??'').trim();
+      const d=String(row.debit??'').trim(),c=String(row.credit??'').trim();
+      if(!account&&!d&&!c)continue;
+      const dr=d?money(d):0,cr=c?money(c):0;
+      if(!account||!Number.isSafeInteger(dr)||!Number.isSafeInteger(cr)||Number(dr>0)+Number(cr>0)!==1)
+        return {invalid:'Each used row needs an account and one positive amount with at most two decimal places.'};
+      add(entered,account,dr?'debit':'credit',dr||cr);debit+=dr;credit+=cr;
+    }
+    if(!entered.size)return {invalid:'Enter at least one journal line to compare with the answer.'};
+    if(!Number.isSafeInteger(debit)||!Number.isSafeInteger(credit))return {invalid:'The entry total is too large.'};
+    const comparison=[...new Set([...expected.keys(),...entered.keys()])].map(id=>{
+      const e=expected.get(id),a=entered.get(id),wanted=e||sides(),got=a||sides();
+      const errors=[];
+      if(!a)errors.push('Missing account');
+      else if(!e)errors.push('Unnecessary account');
+      else {
+        const wrongSide=['debit','credit'].some(side=>Boolean(wanted[side])!==Boolean(got[side]));
+        if(wrongSide)errors.push('Incorrect debit or credit side');
+        const wrongAmount=wrongSide
+          ? wanted.debit+wanted.credit!==got.debit+got.credit
+          : wanted.debit!==got.debit||wanted.credit!==got.credit;
+        if(wrongAmount)errors.push('Incorrect amount');
+      }
+      return {account:e?.account||a.account,wanted:{debit:wanted.debit,credit:wanted.credit},entered:{debit:got.debit,credit:got.credit},errors};
+    });
+    const findings=[...new Set(comparison.flatMap(row=>row.errors))];
+    const balanced=debit===credit;
+    if(!balanced)findings.push('Unbalanced entry');
+    const correct=balanced&&!findings.length;
+    let detail='Compare each account with the key below.';
+    if(correct)detail='The accounts, sides and amounts match.';
+    else if(!balanced)detail='Total debits and credits must match. Debits are '+dollars(debit)+' and credits are '+dollars(credit)+'.';
+    else if(findings.length===1&&findings[0]==='Incorrect amount')
+      detail='The entry balances. The accounts and their debit or credit sides are correct. The amounts need adjustment.';
+    return {correct,detail,findings,comparison,debit,credit};
+  }
+  function mistakeResolved(s,miss){
+    const later=s.attempts.filter(row=>row.item===miss.item&&row.revision===miss.revision&&row.now>miss.now)
+      .sort((a,b)=>a.now-b.now);
+    const lastMiss=later.findLastIndex(row=>row.correct===false);
+    const wins=later.slice(lastMiss+1).filter(row=>row.correct===true&&row.first&&!row.hinted&&row.session!==miss.session);
+    return wins.some(row=>row.delayed)||new Set(wins.map(row=>row.session)).size>=2;
+  }
+  const duration=value=>{
+    const seconds=Math.max(0,Math.round(value||0));
+    const minutes=Math.floor(seconds/60),rest=seconds%60;
+    return minutes?minutes+' min'+(rest?' '+rest+' sec':''):rest+' sec';
+  };
+  const colors={teal:'Teal',blue:'Blue',gold:'Gold',berry:'Berry',slate:'Slate'};
+  const colorOf=course=>Object.hasOwn(colors,course?.color)?course.color:'teal';
+  const sessionSeconds=session=>Number.isFinite(session.activeSeconds)?session.activeSeconds:Math.round(session.minutes*60);
+  function dateRange(key,from,to,now=Date.now()){
+    const today=new Date(now);today.setHours(0,0,0,0);
+    const monday=plusDays(today,-((today.getDay()+6)%7));
+    let start=today,end=plusDays(today,1);
+    if(key==='7'||key==='30')start=plusDays(today,1-Number(key));
+    if(key==='week')start=monday;
+    if(key==='last'){start=plusDays(monday,-7);end=monday;}
+    if(key==='custom'){
+      if(from)start=new Date(from+'T00:00:00');
+      if(to)end=plusDays(new Date(to+'T00:00:00'),1);
+    }
+    if(!(start<end)){start=today;end=plusDays(today,1);}
+    const count=Math.round((Date.UTC(end.getFullYear(),end.getMonth(),end.getDate())-Date.UTC(start.getFullYear(),start.getMonth(),start.getDate()))/day);
+    return {start:+start,end:+end,previous:+plusDays(start,-count),count};
+  }
+  function hasTemplate(item){
+    return item?.revision===1&&((item.id==='cash-service'&&item.type==='journal')||(item.id==='insurance'&&item.type==='number'));
+  }
+  function similarQuestion(item,sequence=0){
+    if(!hasTemplate(item))return null;
+    const n=95+(sequence%12)*15;
+    let fields;
+    if(item.id==='cash-service'&&item.type==='journal'){
+      fields={prompt:'A studio earns $'+n+' for a service and receives cash today. Record the journal entry.',
+        answer:[['Cash','debit',n*100],['Service Revenue','credit',n*100]]};
+      if(n===125)return similarQuestion(item,sequence+1);
+    }else if(item.id==='insurance'&&item.type==='number'){
+      const monthly=n+5;
+      if(monthly===100)return similarQuestion(item,sequence+1);
+      fields={prompt:'A $'+monthly*12+' policy covers 12 equal months. How much insurance expense belongs to one month?',
+        answer:monthly,explain:'$'+monthly*12+' ÷ 12 = $'+monthly+' per month.'};
+    }else return null;
+    const copy={...item,...record(fields),bookmarked:false,generatedFrom:item.id,schedule:null,locator:'Sample practice variation'};
+    return copy;
+  }
+  const sessionBudget=s=>s.prefs.defaultDuration??15;
   function grade(item,input) {
     if(item.type==='card')return {correct:null,detail:'Compare your recall with the answer and choose a rating.'};
-    if(item.type==='journal'){
-      const totals=new Map(); let debits=0,credits=0,count=0;
-      for(const row of input){
-        const a=norm(row.account),d=String(row.debit??'').trim(),c=String(row.credit??'').trim();
-        if(!a&&!d&&!c)continue;
-        const dr=d?money(d):0,cr=c?money(c):0;
-        if(!a||!Number.isFinite(dr+cr)||Number(dr>0)+Number(cr>0)!==1)return {invalid:'Each used row needs an account and one positive amount with at most two decimal places.'};
-        const key=a+'|'+(dr?'debit':'credit');totals.set(key,(totals.get(key)||0)+dr+cr);debits+=dr;credits+=cr;count++;
-      }
-      if(count<2)return {invalid:'Enter at least two journal rows.'};
-      if(debits!==credits)return {correct:false,detail:'Total debits and credits must match. Recheck the amounts.'};
-      const expected=new Map();for(const [a,side,n] of item.answer){const k=norm(a)+'|'+side;expected.set(k,(expected.get(k)||0)+n);}
-      const ok=expected.size===totals.size&&[...expected].every(([k,v])=>totals.get(k)===v);
-      return {correct:ok,detail:ok?'The accounts, sides and amounts match.':'The entry balances. Check which accounts changed, their sides and their amounts.'};
-    }
+    if(item.type==='journal')return journalFeedback(item.answer,input);
     if(item.type==='number'){
       const n=numeric(input,item.unit);if(!Number.isFinite(n))return {invalid:'Enter a number using the unit shown.'};
       return {correct:Math.abs(n-item.answer)<1e-8,detail:'Compare your calculation with the worked answer.'};
@@ -96,8 +181,8 @@ globalThis.Study = (() => {
   }
   function topicStatus(s,t,now=Date.now()){
     const a=s.attempts.filter(x=>x.topic===t),items=itemsOf(s,t);
-    if(!a.length)return 'Not studied';
-    if(items.some(i=>i.schedule&&(i.schedule.due<=now||i.schedule.streak===0)))return 'Review needed';
+    if(!a.length)return s.sessions.some(x=>x.topic===t&&x.minutes>0)?'Learning':'Not studied';
+    if(items.some(i=>i.schedule&&(i.schedule.due<=now||i.schedule.streak===0))||a.some(row=>row.correct===false&&items.some(i=>i.id===row.item&&i.revision===row.revision)&&!mistakeResolved(s,row)))return 'Review needed';
     const independent=a.filter(x=>x.correct===true&&!x.hinted&&x.first);
     if(new Set(independent.map(x=>x.item)).size>=2&&new Set(independent.map(x=>x.session)).size>=2&&independent.some(x=>x.delayed))return 'Strong';
     return independent.length?'Practicing':'Learning';
@@ -109,7 +194,7 @@ globalThis.Study = (() => {
     const first=!s.attempts.some(a=>a.session===session&&a.item===item.id);
     const attempt=record({id,item:item.id,topic:item.topic,course:courseOf(s,item.topic),session,now,seconds,first,hinted,correct:result.correct,
       delayed:!!(first&&prior&&now>=prior.due&&dateKey(now)!==dateKey(prior.last)),rating:null,cause:'Unclassified',input,detail:result.detail,
-      prompt:item.prompt,answer:structuredClone(item.answer),revision:item.revision,prior,exam:exam?.when||null,difficulty:item.difficulty});
+      prompt:item.prompt,answer:structuredClone(item.answer),revision:item.revision,findings:result.findings,prior,exam:exam?.when||null,difficulty:item.difficulty});
     s.attempts.push(attempt);
     item.schedule=nextReview(prior,result.correct,hinted,result.correct===false?'Again':'Good',item.difficulty,now,attempt.exam);
     return attempt;
@@ -120,5 +205,5 @@ globalThis.Study = (() => {
     if(s.attempts.filter(x=>x.item===i.id).at(-1)?.id!==id)throw Error('A newer answer has already been recorded.');
     a.rating=rating;i.schedule=nextReview(a.prior,a.correct,a.hinted,rating,a.difficulty,a.now,a.exam);
   }
-  return {uid,day,dateKey,plusDays,fresh,record,demo,courseOf,itemsOf,topicExams,due,numeric,money,grade,nextReview,stats,topicStatus,recordAttempt,rate};
+  return {uid,day,dateKey,plusDays,fresh,record,demo,courseOf,itemsOf,topicExams,due,numeric,money,dollars,journalFeedback,mistakeResolved,duration,colors,colorOf,sessionSeconds,dateRange,hasTemplate,similarQuestion,sessionBudget,grade,nextReview,stats,topicStatus,recordAttempt,rate};
 })();

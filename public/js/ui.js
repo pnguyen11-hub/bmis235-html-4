@@ -14,6 +14,13 @@ globalThis.UI=(()=>{
   const heading=(k,title,desc='',action='')=>'<div class="section-head"><div><p class="eyebrow">'+esc(k)+'</p><h1>'+esc(title)+'</h1>'+(desc?'<p class="lead">'+esc(desc)+'</p>':'')+'</div>'+action+'</div>';
   const empty=(h,p,action='')=>'<div class="empty"><h3>'+esc(h)+'</h3><p>'+esc(p)+'</p>'+action+'</div>';
   const time=v=>new Date(v).toLocaleTimeString([],{hour:'numeric',minute:'2-digit'}),date=v=>new Date(v).toLocaleDateString([],{month:'short',day:'numeric'}),stamp=v=>date(v)+' · '+time(v);
+  function comparison(result){
+    if(!result?.comparison)return '';
+    const amounts=row=>['debit','credit'].filter(side=>row[side]).map(side=>side+' '+Study.dollars(row[side])).join(' / ')||'—';
+    return '<div class="table-wrap"><table class="answer-comparison"><thead><tr><th scope="col">Account</th><th scope="col">Your entry</th><th scope="col">Expected</th><th scope="col">Check</th></tr></thead><tbody>'+
+      result.comparison.map(r=>'<tr><th scope="row">'+esc(r.account)+'</th><td>'+esc(amounts(r.entered))+'</td><td>'+esc(amounts(r.wanted))+'</td><td>'+esc(r.errors.join(', ')||'Correct')+'</td></tr>').join('')+
+      '</tbody></table></div>';
+  }
   let appState=null,busy=false,formCallback=null,toastTimer,activeRoute='',changeHandler=null;
   const actions={},views={},changes={};
   function toast(msg){const el=document.querySelector('#toast');el.textContent=msg;el.hidden=false;clearTimeout(toastTimer);toastTimer=setTimeout(()=>el.hidden=true,4600);}
@@ -37,5 +44,5 @@ globalThis.UI=(()=>{
   document.addEventListener('click',ev=>{const b=ev.target.closest('[data-act]');if(!b)return;ev.preventDefault();guard(async()=>{if(b.dataset.act==='close'){close();return;}await actions[b.dataset.act]?.(b.dataset.id,b);});});
   document.addEventListener('submit',ev=>{if(ev.target.id!=='dialog-form')return;ev.preventDefault();guard(async()=>{const cb=formCallback;if(!cb)return;const form=ev.target;const f=Object.fromEntries(new FormData(form));const result=await cb(f,form);if(result!==false){close();render();}});});
   document.addEventListener('change',ev=>{const action=ev.target.dataset.change;if(action&&changes[action])guard(()=>changes[action](ev.target));});
-  return {esc,icon,btn,link,option,label,input,area,select,topicOptions,heading,empty,time,date,stamp,actions,views,changes,toast,modal,close,confirm:confirmAction,save,render,guard,get s(){return appState;},setState:s=>appState=s,onRouteChange:fn=>changeHandler=fn};
+  return {esc,icon,comparison,btn,link,option,label,input,area,select,topicOptions,heading,empty,time,date,stamp,actions,views,changes,toast,modal,close,confirm:confirmAction,save,render,guard,get s(){return appState;},setState:s=>appState=s,onRouteChange:fn=>changeHandler=fn};
 })();

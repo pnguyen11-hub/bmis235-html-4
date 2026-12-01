@@ -1,0 +1,23 @@
+name: Verify StudyFlow 1.1 in a browser
+on:
+  push:
+    branches: [studyflow-v1-1-qa]
+permissions:
+  contents: read
+jobs:
+  browser:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 24
+      - name: Check scheduling, data and answer rules
+        run: node --test tests/*.test.cjs
+      - name: Install the browser test runtime
+        run: |
+          npm install --no-save --no-package-lock playwright@1.52.0
+          npx playwright install --with-deps chromium
+      - name: Check guest, personal and offline behavior
+        run: node tests/browser-check.cjs

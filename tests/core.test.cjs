@@ -35,3 +35,83 @@ test('exam capacity uses earliest relevant deadline and skips passed exams',()=>
 test('a missed question influences a planner recommendation',()=>{const s=G.demo();s.prefs.bed='23:59';s.prefs.end='23:59';attempt(s,s.items[0],false,'attempt');const p=Planner.build(s,now);assert.match(p.days[0].blocks.find(b=>b.topic==='entries').reason,/difficult/);});
 test('updating availability recomputes the plan without changing the original data',()=>{const s=limited();const snap=structuredClone(s);Planner.build(s,now);assert.deepEqual(s,snap);s.prefs.overrides[G.dateKey(now)].minutes=3;assert.equal(Planner.build(s,now).days[0].total,3);});
 test('seven local dates remain distinct across daylight-saving transitions',()=>{for(const stamp of ['2026-03-07T12:00:00','2026-10-31T12:00:00']){const p=Planner.build(G.demo(),at(stamp));assert.equal(new Set(p.days.map(x=>x.key)).size,7);for(const d of p.days)assert.ok(d.total>=0&&d.total<=d.limit);}});
+
+test('journal reports correct sides and the exact mismatched amounts',()=>{
+  const item=one(G.demo(),'journal');
+  const result=G.grade(item,[row('Cash','150'),row('Service Revenue','','150')]);
+  assert.equal(result.correct,false);
+  assert.deepEqual(result.findings,['Incorrect amount']);
+  assert.match(result.detail,/sides are correct/);
+  assert.deepEqual(result.comparison.map(x=>[x.account,x.entered.debit+x.entered.credit,x.wanted.debit+x.wanted.credit]),[
+    ['Cash',15000,12500],['Service Revenue',15000,12500]
+  ]);
+});
+test('journal distinguishes side, missing account, extra account and balance',()=>{
+  const item=one(G.demo(),'journal');
+  const result=G.grade(item,[row('Cash','','125'),row('Supplies','100')]);
+  assert.deepEqual(result.findings,['Incorrect debit or credit side','Missing account','Unnecessary account','Unbalanced entry']);
+  assert.equal(G.grade(item,[row('Cash','125')]).findings.includes('Missing account'),true);
+});
+test('mistake requires a later independent review or practice in two sessions',()=>{
+  const s=G.demo(),item=s.items[0],miss=attempt(s,item,false,'miss');
+  attempt(s,item,true,'retry');
+  assert.equal(G.mistakeResolved(s,miss),false);
+  attempt(s,item,true,'hinted','s2',now+3*G.day,true);
+  assert.equal(G.mistakeResolved(s,miss),false);
+  attempt(s,item,true,'independent','s3',now+4*G.day);
+  assert.equal(G.mistakeResolved(s,miss),true);
+  attempt(s,item,false,'again','s4',now+5*G.day);
+  assert.equal(G.mistakeResolved(s,miss),false);
+});
+test('similar sample practice has a changed amount and a valid answer key',()=>{
+  const s=G.demo();
+  for(const id of ['cash-service','insurance']){
+    const base=s.items.find(x=>x.id===id);
+    for(let i=0;i<30;i++){
+      const variant=G.similarQuestion(base,i);
+      assert.notEqual(variant.prompt,base.prompt);
+      assert.equal(variant.generatedFrom,id);
+      const response=Array.isArray(variant.answer)
+        ?variant.answer.map(([name,side,value])=>row(name,side==='debit'?String(value/100):'',side==='credit'?String(value/100):''))
+        :String(variant.answer);
+      assert.equal(G.grade(variant,response).correct,true);
+      Store.validate({...s,items:[...s.items,variant]},'guest');
+    }
+  }
+});
+test('planner schedules material and unstudied topics without questions',()=>{
+  const s=G.demo();s.items=[];
+  const plan=Planner.build(s,at('2026-11-30T08:10:00'));
+  assert.ok(plan.days[0].blocks.some(b=>b.kind==='learn'&&b.reason.includes('saved material')));
+  s.materials=[];assert.ok(Planner.build(s,at('2026-11-30T08:10:00')).days[0].blocks.some(b=>b.reason.includes('create a practice question')));
+});
+test('planner merges overlapping windows, respects gaps and trims at bedtime',()=>{
+  const s=limited();const date=G.dateKey(now);
+  s.prefs.overrides[date]={minutes:20,periods:[['20:34','20:40'],['20:37','20:43'],['20:55','22:00']]};
+  const d=Planner.build(s,now).days[0];
+  assert.equal(d.available,14);
+  assert.deepEqual(d.blocks.map(x=>x.minutes),[9,5]);
+  assert.equal(d.blocks[1].start,at('2026-11-30T20:55:00'));
+  assert.equal(Planner.periods(s.prefs,now).length,3);
+});
+test('legacy study times retain seconds and active session time stays separate',()=>{
+  assert.equal(G.duration(G.sessionSeconds({minutes:11/60})),'11 sec');
+  assert.equal(G.duration(G.sessionSeconds({minutes:11/60,activeSeconds:65})),'1 min 5 sec');
+});
+test('legacy records accept optional settings without changing existing history',()=>{
+  const s=G.demo();attempt(s,s.items[0],false,'legacy');
+  const old=s.attempts[0];
+  delete old.findings;
+  assert.equal(Store.validate(s,'guest').attempts[0].id,'legacy');
+  s.prefs.defaultDuration=25;s.prefs.periods=Array.from({length:7},()=>[['07:00','09:00'],['13:00','14:20']]);
+  assert.equal(Store.validate(s,'guest').attempts[0].input,'answer');
+  s.prefs.periods[0]=[['14:00','08:00']];
+  assert.throws(()=>Store.validate(s,'guest'));
+});
+test('analytics date intervals use local day boundaries and an equal comparison period',()=>{
+  const range=G.dateRange('custom','2026-03-07','2026-03-09',now);
+  assert.equal(range.count,3);
+  assert.equal(G.dateKey(range.previous),'2026-03-04');
+  assert.equal(G.dateKey(range.end),'2026-03-10');
+  assert.equal(G.dateKey(G.dateRange('last','','',now).start),'2026-11-23');
+});

@@ -1,7 +1,8 @@
 'use strict';
 (()=>{
   const {esc,btn,link,option,label,input,area,select,topicOptions,heading,empty,modal,save,toast,actions,views}=UI;
-  let courseId='',topicId='';
+  let courseId='',topicId='',search='',materialType='';
+  const collapsed=new Set();
   const types={card:'Flashcard',short:'Short answer',number:'Calculation',journal:'Journal entry'};
   const mime={pdf:'application/pdf',png:'image/png',jpg:'image/jpeg',jpeg:'image/jpeg',docx:'application/vnd.openxmlformats-officedocument.wordprocessingml.document',pptx:'application/vnd.openxmlformats-officedocument.presentationml.presentation'};
   const find=(list,id)=>list.find(r=>r.id===id);
@@ -14,28 +15,61 @@
     const topic=find(topics,topicId)||topics[0];topicId=topic?.id||'';
     let html=heading('Library','My courses','Keep your notes, source files and practice questions together.',btn('Add course','edit-course','','primary'));
     if(!course)return html+empty('Your course library is empty','Add a course, then create a chapter and a topic.');
-    html+='<div class="tabs">'+s.courses.map(c=>btn(c.name,'choose-course',c.id,c.id===courseId?'primary':'secondary')).join('')+'</div>';
+    html+='<form class="toolbar" id="library-filter">'+input('search','Search library',search,'search','maxlength="180" placeholder="Courses, topics, files or questions"')+
+      select('type','Material type',option('','All types',materialType)+['note','txt','pdf','docx','pptx','png','jpg','jpeg'].map(type=>option(type,type.toUpperCase(),materialType)).join(''),'')+
+      '<button class="button secondary">Filter</button></form>';
+    const query=search.trim().toLowerCase();
+    const matches=(...terms)=>!query||terms.some(value=>String(value??'').toLowerCase().includes(query));
+    const matchedTopics=new Set(s.topics.filter(t=>matches(t.name,find(s.chapters,t.chapter)?.name)||s.materials.some(m=>m.topic===t.id&&matches(m.name))||
+      Study.itemsOf(s,t.id).some(i=>matches(i.prompt))).map(t=>t.id));
+    const visible=s.courses.filter(c=>matches(c.name,c.code)||s.topics.some(t=>Study.courseOf(s,t.id)===c.id&&matchedTopics.has(t.id)));
+    html+='<div class="course-grid">'+visible.map(c=>{
+      const all=s.topics.filter(t=>Study.courseOf(s,t.id)===c.id),studied=all.filter(t=>Study.topicStatus(s,t.id)!=='Not studied').length;
+      return '<button class="course-card color-'+Study.colorOf(c)+'" data-act="choose-course" data-id="'+esc(c.id)+'" aria-pressed="'+(c.id===courseId)+'">'+
+        '<span class="eyebrow">'+esc(c.code||'Course')+'</span><strong>'+esc(c.name)+'</strong><span>'+studied+' of '+all.length+' topics studied</span>'+
+        (all.length?'<progress value="'+studied+'" max="'+all.length+'" aria-label="Topics studied"></progress>':'')+'</button>';
+    }).join('')+'</div>';
+    if(!visible.length)return html+empty('No courses match','Search for a different course, topic, file or question.');
+    if(!visible.some(c=>c.id===courseId))return html+empty('Choose a course','Select one of the matching courses to explore it.');
     html+='<section class="panel"><div class="section-head"><div><p class="eyebrow">'+esc(course.code||'Course')+'</p><h2>'+esc(course.name)+'</h2></div><div class="actions">'+btn('Edit course','edit-course',courseId)+btn('Add chapter','edit-chapter')+'</div></div>';
-    html+=chapters.map(c=>'<div class="list-row"><div><strong>'+esc(c.name)+'</strong><div class="actions">'+topics.filter(t=>t.chapter===c.id).map(t=>btn(t.name,'choose-topic',t.id,t.id===topicId?'primary':'ghost')).join('')+'</div></div><div class="actions">'+btn('Add topic','add-topic',c.id)+btn('Edit chapter','edit-chapter',c.id)+'</div></div>').join('')||'<p class="muted">Add a chapter to organize this course.</p>';html+='</section>';
+    html+=chapters.filter(ch=>matches(course.name,course.code,ch.name)||topics.some(t=>t.chapter===ch.id&&matchedTopics.has(t.id))).map(ch=>
+      '<div class="chapter"><div class="list-row"><button class="ghost chapter-toggle" data-act="toggle-chapter" data-id="'+esc(ch.id)+'" aria-expanded="'+!collapsed.has(ch.id)+'">'+esc(ch.name)+'</button><div class="actions">'+
+      btn('Add topic','add-topic',ch.id)+btn('Edit chapter','edit-chapter',ch.id)+'</div></div>'+
+      (collapsed.has(ch.id)?'':topics.filter(t=>t.chapter===ch.id&&(matches(course.name,course.code,ch.name)||matchedTopics.has(t.id))).map(t=>
+        '<div class="topic-line">'+btn(t.name,'choose-topic',t.id,t.id===topicId?'primary':'ghost')+
+        '<span class="muted">'+esc(Study.topicStatus(s,t.id))+' · '+Study.itemsOf(s,t.id).length+' questions</span></div>').join(''))+'</div>'
+    ).join('')||'<p class="muted">Add a chapter to organize this course.</p>';html+='</section>';
     if(!topic)return html;
-    const materials=s.materials.filter(m=>m.topic===topicId),items=Study.itemsOf(s,topicId);
-    html+='<section class="panel"><div class="section-head"><div><p class="eyebrow">Selected topic</p><h2>'+esc(topic.name)+'</h2></div><div class="actions">'+btn('Practice topic','practice-topic',topicId,'primary')+btn('Edit topic','edit-topic',topicId)+'</div></div><h3>Learning materials</h3>';
-    html+=materials.map(m=>buttonRow('<strong>'+esc(m.name)+'</strong><p class="muted">'+esc(m.source)+' · '+esc(m.type.toUpperCase())+' · Revision '+esc(m.revision)+'</p>',btn('Open','open-material',m.id)+btn('Edit','edit-material',m.id))).join('')||'<p class="muted">Save notes or add a file for this topic.</p>';
-    html+='<div class="actions">'+btn('Add note','edit-material')+btn('Add file','upload-material')+'</div><hr><div class="section-head"><h3>Practice questions</h3>'+btn('Add question','edit-item')+'</div>';
-    html+=items.map(i=>buttonRow('<strong>'+esc(i.prompt)+'</strong><p class="muted">'+types[i.type]+(i.stale?' · Source changed — check the key':'')+'</p>',btn('Edit','edit-item',i.id))).join('')||'<p class="muted">Create your first recall question or flashcard.</p>';
+    const materials=s.materials.filter(m=>m.topic===topicId&&(!materialType||m.type===materialType)&&(matches(course.name,topic.name,m.name))),items=Study.itemsOf(s,topicId);
+    html+='<section class="panel"><div class="section-head"><div><p class="eyebrow">'+esc(Study.topicStatus(s,topic.id))+'</p><h2>'+esc(topic.name)+'</h2></div><div class="actions">'+
+      (items.length?btn('Practice topic','practice-topic',topicId,'primary'):btn('Log learning','log-learning',topicId,'primary'))+btn('Edit topic','edit-topic',topicId)+'</div></div><h3>Learning materials</h3>';
+    html+=materials.map(m=>buttonRow('<span class="badge">'+esc(m.type.toUpperCase())+'</span> <strong>'+esc(m.name)+'</strong><p class="muted">'+esc(m.source)+' · Revision '+esc(m.revision)+'</p>',btn('Open','open-material',m.id)+btn('Edit','edit-material',m.id))).join('')||'<p class="muted">No matching files. Save a note or add files for this topic.</p>';
+    html+='<div class="actions">'+btn('Add note','edit-material')+btn('Add files','upload-material')+'</div><hr><div class="section-head"><h3>Practice questions</h3>'+btn('Add question','edit-item')+'</div>';
+    html+=items.filter(i=>matches(course.name,topic.name,i.prompt)).map(i=>buttonRow('<strong>'+esc(i.prompt)+'</strong><p class="muted">'+types[i.type]+(i.stale?' · Source changed. Check the key.':'')+'</p>',btn('Edit','edit-item',i.id))).join('')||'<p class="muted">No matching questions. Create a flashcard or add an exercise from your notes.</p>';
     return html+'</section>';
   }
   views.courses=view;
+  UI.resetCourseFilters=()=>{courseId=topicId=search=materialType='';collapsed.clear();};
+  UI.openCourseTopic=id=>{
+    courseId=Study.courseOf(UI.s,id);topicId=id;search='';materialType='';location.hash='courses';UI.render();
+  };
+  actions['toggle-chapter']=id=>{if(collapsed.has(id))collapsed.delete(id);else collapsed.add(id);UI.render();};
+  document.addEventListener('submit',event=>{
+    if(event.target.id!=='library-filter')return;
+    event.preventDefault();const data=new FormData(event.target);
+    search=data.get('search');materialType=data.get('type');UI.render();
+  });
   actions['choose-course']=id=>{courseId=id;topicId='';UI.render();};actions['choose-topic']=id=>{topicId=id;UI.render();};
   function entity(table,id,parent){
     const s=UI.s,r=find(s[table],id),singular={courses:'course',chapters:'chapter',topics:'topic'}[table];
     let fields=input('name','Name',r?.name||'');
     if(table==='courses')fields+=input('code','Course code',r?.code||'','text','maxlength="30"')+select('priority','Course priority',[1,2,3].map((n,i)=>option(n,['Low','Normal','High'][i],r?.priority||2)).join(''));
+    if(table==='courses')fields+=select('color','Course color',Object.entries(Study.colors).map(([v,n])=>option(v,n,Study.colorOf(r))).join(''));
     if(table==='topics')fields+=select('chapter','Chapter',s.chapters.map(c=>option(c.id,(find(s.courses,c.course)?.name||'')+' / '+c.name,r?.chapter||parent)).join(''))+select('priority','Topic importance',[1,2,3].map((n,i)=>option(n,['Low','Normal','High'][i],r?.priority||2)).join(''));
     if(r){fields+='<div class="actions">'+btn('Delete '+singular,'delete-'+table,id,'danger')+(table==='topics'?btn('Merge into another topic','merge-topic',id)+btn('Split topic','split-topic',id):'')+'</div>';}
     modal((r?'Edit ':'Add ')+singular,fields,async f=>{
       await save(d=>{const row=find(d[table],id)||Study.record({});row.name=f.name.trim();if(!row.name)throw Error('Enter a name.');
-        if(table==='courses'){row.code=f.code.trim();row.priority=Number(f.priority);courseId=row.id;}
+        if(table==='courses'){row.code=f.code.trim();row.priority=Number(f.priority);row.color=f.color;courseId=row.id;}
         if(table==='chapters')row.course=courseId;
         if(table==='topics'){if(r&&Study.courseOf(d,r.id)!==find(d.chapters,f.chapter)?.course){for(const e of d.exams)e.topics=e.topics.filter(t=>t!==r.id);}row.chapter=f.chapter;row.priority=Number(f.priority);topicId=row.id;}
         if(!r)d[table].push(row);
@@ -92,14 +126,41 @@
     }));
   };
   actions['delete-material']=id=>UI.confirm('Delete this material?','Questions keep their source label and are flagged for review.',()=>save(s=>{s.materials=s.materials.filter(r=>r.id!==id);for(const i of s.items.filter(r=>r.material===id)){i.material='';i.stale=true;}}));
-  actions['upload-material']=()=>modal('Add a source file',label('File · up to 5 MB','<input name="file" type="file" accept=".txt,.png,.jpg,.jpeg,.pdf,.docx,.pptx" required>')+select('source','Source',['Professor material','Professor answer key','Personal note','Homework','Study guide','Practice exam'].map(a=>option(a,a)).join(''))+'<p class="muted">Text opens here. Images can be viewed, and PDF or Office files can be saved to open on your device. Link questions to pages or slides yourself.</p>',async(f,form)=>{
-    const file=form.elements.file.files[0],type=file.name.split('.').pop().toLowerCase();if(file.size>5*1024*1024||!['txt',...Object.keys(mime)].includes(type))throw Error('Choose a supported file up to 5 MB.');
+  async function fileRecord(file,topic,source){
+    const type=file.name.split('.').pop().toLowerCase();
+    const fail=()=>{throw Error(file.name+' is not a supported file or is larger than 5 MB.');};
+    if(file.size>5*1024*1024||!['txt',...Object.keys(mime)].includes(type))fail();
     const raw=new Uint8Array(await file.arrayBuffer());
     const sig={png:[137,80,78,71,13,10,26,10],jpg:[255,216,255],jpeg:[255,216,255],pdf:[37,80,68,70,45],docx:[80,75,3,4],pptx:[80,75,3,4]};
-    if(sig[type]&&!sig[type].every((v,i)=>raw[i]===v))throw Error('The file contents do not match its extension.');
-    let body;if(type==='txt'){try{body=new TextDecoder('utf-8',{fatal:true}).decode(raw);}catch{throw Error('Choose a UTF-8 text file.');}}else body=Store.b64(raw);
-    await save(s=>s.materials.push(Study.record({topic:topicId,name:file.name,source:f.source,revision:1,type,body})));
-  },'Save file');
+    if(sig[type]&&!sig[type].every((v,i)=>raw[i]===v))throw Error(file.name+' does not match its file type.');
+    let body;
+    if(type==='txt'){
+      try{body=new TextDecoder('utf-8',{fatal:true}).decode(raw);}
+      catch{throw Error(file.name+' is not UTF-8 text.');}
+    }else body=Store.b64(raw);
+    return Study.record({topic,name:file.name,source,revision:1,type,body});
+  }
+  actions['upload-material']=()=>{
+    const destination=topicId,workspace=UI.s;
+    let dropped=[];
+    modal('Add source files','<div id="source-drop" class="dropzone">'+label('Drop files here or choose files · up to 5 MB each','<input name="file" type="file" multiple accept=".txt,.png,.jpg,.jpeg,.pdf,.docx,.pptx">')+'<p id="dropped-list" role="status"></p></div>'+
+      select('source','Source',['Professor material','Professor answer key','Personal note','Homework','Study guide','Practice exam'].map(a=>option(a,a)).join(''))+
+      '<p class="muted">Files stay on this device. Add page or slide references yourself.</p>',async(f,form)=>{
+        const files=[...form.elements.file.files,...dropped];
+        if(!files.length)throw Error('Choose at least one file.');
+        if(files.length>20||files.reduce((n,x)=>n+x.size,0)>20*1024*1024)throw Error('Choose up to 20 files and 20 MB per batch.');
+        const records=await Promise.all(files.map(file=>fileRecord(file,destination,f.source)));
+        if(UI.s!==workspace)throw Error('The workspace changed. Open file upload again.');
+        await save(s=>s.materials.push(...records));
+      },'Save files');
+    const zone=document.querySelector('#source-drop');
+    zone.addEventListener('dragover',event=>{event.preventDefault();zone.classList.add('dragging');});
+    zone.addEventListener('dragleave',()=>zone.classList.remove('dragging'));
+    zone.addEventListener('drop',event=>{
+      event.preventDefault();zone.classList.remove('dragging');dropped=[...event.dataTransfer.files];
+      zone.querySelector('#dropped-list').textContent=dropped.length?dropped.map(file=>file.name).join(', '):'No files selected.';
+    });
+  };
   function download(blob,name){const u=URL.createObjectURL(blob),a=document.createElement('a');a.href=u;a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(u),60000);}
   UI.download=download;
   actions['open-material']=id=>{
