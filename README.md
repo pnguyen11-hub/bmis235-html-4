@@ -2,11 +2,11 @@
 
 **StudyFlow — Learn smarter. Remember longer.**
 
-StudyFlow is a personal study tool for university courses. It is designed around two everyday decisions. Students choose what to study in the time available, and when to revisit a question after trying it. Accounting is the first subject. The public assignment page will give classmates access to a sample workspace.
+StudyFlow is a personal study tool for university courses. It is designed around two everyday decisions. Students choose what to study in the time available, and when to revisit a question after trying it. Accounting is the first subject. The assignment page links to a guest workspace with sample Accounting questions.
 
 ## Project status
 
-This branch contains the foundation documents. The initial repository held just its title. The assignment page, planner, review tool, offline app and Cloudflare deployment are pending. There is no live URL to submit at this stage.
+This branch contains the runnable Version 1 site. It includes a weekly planner, review, course library, mistake notebook, analytics, backups and two workspaces. The personal workspace stays on the current device and uses a passphrase. Cloudflare hosting and assignment testing are pending.
 
 | Document | What to use it for |
 | --- | --- |
@@ -18,18 +18,26 @@ This branch contains the foundation documents. The initial repository held just 
 
 ## Local development
 
-Get the planning branch with Git.
+Get the development branch with Git.
 
 ```sh
 git clone --branch studyflow-v1-foundation https://github.com/pnguyen11-hub/bmis235-html-4.git
 cd bmis235-html-4
 ```
 
-Once the first build adds `public/index.html`, run `python3 -m http.server 8000 --directory public` from the repository root and open `http://localhost:8000`. Serving the page from localhost lets the service worker run during development. Version 1 is planned as static HTML, CSS and browser JavaScript with no install or AI key required for studying. The planned unit-test command is `node --test`. Results belong in [the test record](TESTING.md) when tests exist.
+Start the site from the repository root.
+
+```sh
+python3 -m http.server 8000 --bind 127.0.0.1 --directory public
+```
+
+Open [StudyFlow on your computer](http://localhost:8000). Open the workspace to try the guest Accounting course or create your own space from Settings. Use the same address each time to see your saved work. On HTTPS or localhost, wait for **Offline ready** before disconnecting. Export a backup before clearing browser data or switching addresses.
+
+Use Node.js 22 or later to run `node --test` from the repository root. The website itself needs no package install or API key. See [the test record](TESTING.md) for verified behavior.
 
 ## Cloudflare deployment
 
-The planned host is Cloudflare Pages. Use these steps after the static site and tests exist.
+The site is set up for Cloudflare Pages. The `public` directory contains the full deployable site. The Pages configuration is in `wrangler.toml`. Use these steps for Git deployment.
 
 1. Open Workers & Pages in Cloudflare, choose Pages, and import this GitHub repository. Reuse an existing Pages project if one is already connected.
 2. Set the production branch to `main`, select no framework preset, use `exit 0` for the build command and `public` for the build output directory. Leave the repository root as the root directory. The assignment page must be `public/index.html`.

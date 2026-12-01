@@ -1,12 +1,12 @@
 # Version 1 architecture
 
-This is the proposed design for the first build. The repository had only a README at inspection. The modules and paths below are planned.
+Version 1 uses the static layout below. The data layer saves each workspace as a versioned record in IndexedDB. The dashboard, planner and review share that record.
 
 ## Runtime and page layout
 
-Use static HTML, CSS and JavaScript modules on Cloudflare Pages. Keep the assignment home at `public/index.html` and the study workspace at `public/app.html`. Give each tool a stable link such as `/app.html#planner`. Hash routes allow direct links and offline reloads without a server rewrite. Bundle icons, fonts, styles and scripts locally. Use no runtime dependencies on third-party sites.
+Use static HTML, CSS and JavaScript modules on Cloudflare Pages. Keep the assignment home at `public/index.html` and the study workspace at `public/app.html`. Give each tool a stable link such as `/app.html#planner`. Hash routes allow direct links and offline reloads without a server rewrite. Keep icons, styles and scripts local and use installed fonts. Use no runtime dependencies on third-party sites.
 
-| Planned location | Responsibility |
+| Location | Responsibility |
 | --- | --- |
 | `public/js/domain/` | Pure review, planner, accounting and progress functions. Pass the current time, timezone and settings into calculations so tests can reproduce results. |
 | `public/js/data/` | Workspace access, IndexedDB transactions, schema upgrades, source versions and checked backups. |
@@ -45,13 +45,13 @@ For analytics, the denominator for first-attempt accuracy is independently grada
 
 ## Material handling in the first release
 
-These are proposed capabilities. Publish each capability as supported only after a browser test.
+The table describes how Version 1 handles local files.
 
 | Material | Store on device | View or retrieve | Content processing |
 | --- | --- | --- | --- |
 | Typed notes and plain UTF-8 text | Yes | Editable note or text view | Read text locally, with manual topic links. |
 | PNG and JPEG | Yes | Inline image with a user-supplied description | Manual source reference. OCR comes later. |
-| PDF | Yes | Open a local copy in the browser's PDF viewer or download | Manual page reference. Automatic extraction comes later. |
+| PDF | Yes | Download a local copy to open in a PDF viewer | Manual page reference. Automatic extraction comes later. |
 | DOCX and PPTX | Yes | Retrieve the original to open in a compatible app | Manual section/slide reference. Parsing comes later. |
 | Other files or unsupported sizes | Reject before saving | Explain the accepted types and limit | None. |
 
@@ -59,7 +59,7 @@ Check type, size and available storage. Treat filenames and text as data, block 
 
 ## Guest access, storage and recovery
 
-Keep a separate guest database seeded only with sample materials. The personal workspace starts empty. On a shared browser, a workspace selector alone cannot protect personal records. The proposed local personal workspace uses a passphrase, with a randomly salted password-derived key and authenticated encryption for personal records, attachments and backups. Use Web Crypto, fresh nonces and a versioned record of the key settings. Keep the unlocked key in memory only. Switching to guest clears personal data from views and pending operations and locks personal tabs. A lost passphrase has no server-side recovery in Version 1. Document this before the first save. A local lock protects stored records and does not provide server accounts.
+Keep a separate guest database seeded only with sample materials. The personal workspace starts empty. On a shared browser, a workspace selector alone cannot protect personal records. The local personal workspace uses a passphrase, with a randomly salted password-derived key and authenticated encryption for personal records, attachments and backups. Use Web Crypto, fresh nonces and a versioned record of the key settings. Keep the unlocked key in memory only. Switching to guest clears personal data from views and pending operations and locks personal tabs. A lost passphrase has no server-side recovery in Version 1. Document this before the first save. A local lock protects stored records and does not provide server accounts.
 
 Exports contain one selected workspace, a schema version, records, source versions and attachments. Validate types, sizes, references and workspace scope before applying an import. Show a summary and require confirmation before replacing existing records. Perform replacement atomically. Handle blocked upgrades, quota errors and newer backup versions without erasing current data.
 

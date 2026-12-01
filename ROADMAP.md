@@ -2,8 +2,7 @@
 
 ## Current position
 
-The public repo started with one README. The product, design, test plan and deployment path are documented. The first implementation milestone depends on the student having independently defined the three-line problem. Its final wording may go onto the site later. Actual study materials can also arrive later. Clearly labeled examples allow technical testing to move ahead once the problem is defined.
-
+Version 1 runs from the development branch. The student approved implementation with placeholders for independent writing. Actual course verification, student use, classmate feedback, a change based on that feedback, and the Cloudflare release are tracked in [TESTING.md](TESTING.md).
 ## Version 1 — Works on one device
 
 | Order | Deliverable | Ready when |
@@ -13,7 +12,7 @@ The public repo started with one README. The product, design, test plan and depl
 | 3 | Build the first working Smart Study Planner. Support exams, daily and weekly budgets, bedtime, task edits and sessions. | The student can accept or change a plan. A conflicting deadline shows the shortfall. Zero availability yields zero scheduled minutes. |
 | 4 | Build Smart Review. Add manual cards and questions, accounting checks, hints, bookmarks, ratings and due dates. | Both right and wrong attempts give accurate feedback. Multi-row journal entries accept valid alternatives. Scores and next dates survive a reload. |
 | 5 | Connect planner, review, mistakes and progress. Add custom and suggested sessions. | A real saved mistake changes a recommendation. A retry preserves first-attempt accuracy. Actual study time and exam dates support early-preparation measures. |
-| 6 | Finish the PWA, offline flow, backup round trip, mobile layout and accessibility. | A fresh browser can prepare offline access, reopen without network, finish a review and export its work. Updates preserve all records. |
+| 6 | Finish the PWA, offline flow, backup round trip, mobile layout and accessibility. | A fresh browser can prepare offline access, reopen without network, finish a review and export its work. Verify this on the deployed URL. |
 | 7 | Run technical, course-accuracy, student and classmate tests. Apply and retest a change. Verify Cloudflare. | Record the tested commit, devices, live links and results. The student supplies independent writing, actual feedback and evidence of use. |
 
 The first two study tools are Smart Study Planner and Smart Review. Keep them accessible from the assignment home page as each passes testing. Keep later destinations hidden until they work.

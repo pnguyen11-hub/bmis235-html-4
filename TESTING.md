@@ -2,7 +2,14 @@
 
 ## Current record
 
-The public repository, initial file tree, initial README and the official Cloudflare static hosting guide were inspected. The starting commit was `232ef44e974c4455a3320e1808d13fedaaa72da1`. At that commit the tree contained only README.md. No application, course accuracy test, classmate test or live deployment has been verified. All cases below are planned.
+### Version 1 test run
+
+- **23 automated tests passed.** They cover journal entries, numeric and short answers, review dates, retry history, planning windows and deadlines, backup validation and the offline shell under simulated network failure. HTML references, manifest icons and the service worker asset list resolved.
+- **37 browser checks passed** in the Chromium engine included with Qt WebEngine 6.9.2 on macOS. The run used 1280-pixel desktop, 768-pixel tablet and 390-pixel phone widths. It covered the assignment sections, navigation, a rest day and exam edits, a balanced but wrong journal entry, the correct retry, pause and resume, review rating, mistake notes, accuracy after a reload, dark appearance, personal course and note creation, a recall card, guest isolation, a wrong passphrase and an encrypted backup round trip. The printed dashboard was visually inspected. The test browser loaded the local files.
+- **Still to verify on a real host.** This session could not start a local HTTP server. Service worker registration and a full offline browser reload, PWA installation, a real iPhone, screen reader use, two-tab behavior and the Cloudflare preview and production URLs still need a run. The browser tested the backup service directly. File picker import/export and PDF and Office retrieval need manual checks.
+- **Assignment evidence remains pending.** Sample questions check the tool's behavior. The professor's materials, the student's results, and a classmate's feedback require real use.
+
+The remaining cases below are a release checklist.
 
 ## Cross-tool acceptance case
 
@@ -44,7 +51,7 @@ Engineering tests can check arithmetic and answer handling. The student verifies
 
 | Evidence needed | Who supplies it | Status |
 | --- | --- | --- |
-| Three original lines defining the problem, evidence and success criteria | Student, before building. Final wording can be added later. | Pending confirmation |
+| Three original lines defining the problem, evidence and success criteria | Student. The page contains a placeholder for the final wording. | Pending wording |
 | Actual planner and review use compared with the student's own criteria | Student, using personal study history | Pending |
 | Accuracy check against the actual course source and professor's key | Student, with source location | Pending |
 | A classmate's first name and observation from trying both tools | Participating classmate and student | Pending |
