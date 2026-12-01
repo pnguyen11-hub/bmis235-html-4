@@ -2,15 +2,24 @@
 
 ## Current record
 
-### Version 1.1 test run
+### December 1, 2026 — assignment and live follow-up
+
+- Live guest testing showed detailed journal feedback for incorrect amounts, wrong debit/credit sides, missing and unnecessary accounts, and unbalanced entries. A $100 monthly insurance expense answer was accepted for a $1,200 annual policy.
+- The dashboard suggested a morning journal review at 8:00 AM instead of a late-night session. Analytics showed three demonstration attempts (one correct first attempt, two misses), 37 seconds of study activity and 27 seconds of answer time. These intentionally wrong inputs were technical tests, not a measure of Accounting knowledge.
+- The student reported reviewing actual Accounting material and checking answers against class notes; the answers checked were correct. The student attributed earlier feedback to a friend. Their first name and classmate status were not supplied. The home page explains the resulting Version 1.1 improvements.
+- The student reported that the assignment-home navigation worked after the cache fix. The cache is now `studyflow-shell-1.1.2`: assignment-home navigation fetches the latest page online and falls back to a saved copy offline. The fix did not change the study database.
+- The problem, seven workspace links and reflection are present in the source. Both project branches contain the same assignment home and service worker. Later wording changes were committed; a fresh end-to-end check of the final deployment and all links has not been independently repeated.
+- These observations do not constitute a new full automated test run or prove improved long-term recall. AI assisted the home-page wording, which is disclosed on the page.
+
+### Version 1.1 test run (original release record)
 
 - 32 tests pass for answer validation, study intervals, planning limits, date ranges, old records and the offline cache. The journal tests include the $150 answer to the $125 sample, wrong sides, missing and extra accounts, unbalanced amounts, and valid split lines.
 - 39 local Chromium checks on macOS cover the assignment home, themes, the collapsible desktop sidebar, planner edits, journal feedback and retries, mistake categories, adding two files at once, saved courses, phone and tablet widths, guest isolation, and the encrypted backup API.
 - The hosted Chromium browser test used a real service worker on localhost, then disabled the network and reopened the app in a new tab. It passed offline navigation, review and scheduling, planner edits, backup downloads and imports, workspace isolation, and the phone layout.
 - A separate browser case started from the actual Version 1.0 files, saved a guest answer and an encrypted personal course, updated to Version 1.1, and reopened both records. A dashboard shortcut test also verified that a study block starts working before the planner has been opened. [GitHub Actions results](https://github.com/pnguyen11-hub/bmis235-html-4/actions/runs/46603392764)
-- The assignment still needs the student's course accuracy check, independent writing and real classmate feedback. Sample results show how the app works. A physical iPhone, screen reader and drag-and-drop with the system file manager remain unchecked.
+- At the time of this test run, course accuracy checks, independent writing and classmate feedback were still pending. See the December 1 follow-up above for later evidence. A physical iPhone, screen reader and drag-and-drop with the system file manager remain unchecked.
 
-### Version 1 test run
+### Version 1 test run (historical)
 
 - **23 automated tests passed.** They cover journal entries, numeric and short answers, review dates, retry history, planning windows and deadlines, backup validation and the offline shell under simulated network failure. HTML references, manifest icons and the service worker asset list resolved.
 - **37 browser checks passed** in the Chromium engine included with Qt WebEngine 6.9.2 on macOS. The run used 1280-pixel desktop, 768-pixel tablet and 390-pixel phone widths. It covered the assignment sections, navigation, a rest day and exam edits, a balanced but wrong journal entry, the correct retry, pause and resume, review rating, mistake notes, accuracy after a reload, dark appearance, personal course and note creation, a recall card, guest isolation, a wrong passphrase and an encrypted backup round trip. The printed dashboard was visually inspected. The test browser loaded the local files.
@@ -59,11 +68,11 @@ Engineering tests can check arithmetic and answer handling. The student verifies
 
 | Evidence needed | Who supplies it | Status |
 | --- | --- | --- |
-| Three original lines defining the problem, evidence and success criteria | Student. The page contains a placeholder for the final wording. | Pending wording |
-| Actual planner and review use compared with the student's own criteria | Student, using personal study history | Pending |
-| Accuracy check against the actual course source and professor's key | Student, with source location | Pending |
-| A classmate's first name and observation from trying both tools | Participating classmate and student | Pending |
-| Improvement tied to the observation and result of retesting | Implementer and tester | Pending |
-| Published student reflection, decisions, verified public URL and working links | Student and release reviewer | Pending |
+| Three original lines defining the problem, evidence and success criteria | Student | Published content; AI-assisted wording is disclosed, not independent writing |
+| Actual study use and comparison with the student's own criteria | Student | Actual Accounting review reported; long-term learning results not yet measured |
+| Accuracy check against actual course sources | Student | Answers checked against class notes reported correct; full source-by-source verification not independently recorded |
+| A classmate's first name and observation from trying the tools | Participating classmate and student | Friend feedback reported; first name and classmate status unconfirmed |
+| Improvement tied to the observation and result of retesting | Implementer and tester | Version 1.1 changes documented; live feedback and scheduling observed |
+| Published reflection, decisions, public URL and working links | Student and release reviewer | Home and public URL in place; final full live link check pending |
 
 For each run, record the build or commit, browser/device, fixture or private source reference, expected result, actual result, pass/fail and any follow-up. Keep personal test evidence local until the student supplies wording for publication.
