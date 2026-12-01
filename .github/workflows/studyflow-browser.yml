@@ -26,3 +26,21 @@ jobs:
           baseline="$(mktemp -d)"
           git archive efa11d86bc7e50382adfa4bc6af7729a68da197b public | tar -x -C "$baseline"
           STUDYFLOW_BASELINE="$baseline/public" node tests/browser-check.cjs
+  live:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - name: Wait for Cloudflare to serve StudyFlow 1.1
+        run: |
+          site=https://bmis235-html-4-56u.pages.dev
+          for attempt in $(seq 1 25); do
+            stamp=$(date +%s)
+            if curl -fsSL --max-time 6 "$site/sw.js?qa=$stamp" | grep -q "studyflow-shell-1.1.0" &&
+               curl -fsSL --max-time 6 "$site/app.html?qa=$stamp" | grep -q 'id="quick-theme"' &&
+               curl -fsSL --max-time 6 "$site/js/views/planner.js?qa=$stamp" | grep -Fq "const day=location.hash"; then
+              echo "Verified 1.1 service worker, workspace and planner on $site"
+              exit 0
+            fi
+            sleep 9
+          done
+          exit 1

@@ -84,7 +84,9 @@
     return UI.practiceBlock(block.topic,block.minutes,block.id,block.kind);
   };
   actions['start-block']=id=>{
-    const block=snapshot.days.find(d=>d.key===selected)?.blocks.find(b=>b.id===id);
+    const plan=Planner.build(UI.s);
+    const day=location.hash==='#planner'?plan.days.find(d=>d.key===selected):plan.days[0];
+    const block=day?.blocks.find(b=>b.id===id);
     if(block)return UI.startPlanned(block);
   };
   actions['log-learning']=id=>{

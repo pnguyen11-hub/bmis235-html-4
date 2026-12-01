@@ -56,6 +56,20 @@ const saved=p=>p.locator('#modal').waitFor({state:'hidden'});
       await previous.close();
       console.log('Passed: real service worker update from 1.0 to 1.1 preserves guest review history and encrypted personal data.');
     }
+    const dashboardContext=await browser.newContext({timezoneId:'UTC'});
+    const dashboard=await dashboardContext.newPage();
+    await dashboard.goto(host+'/app.html#dashboard');
+    await heading(dashboard,/Dashboard/);
+    await dashboard.evaluate(async()=>{
+      await UI.save(s=>{
+        s.prefs.start='00:00';s.prefs.end='23:59';s.prefs.bed='23:59';
+        s.prefs.weekly.fill(60);
+      });
+      UI.render();
+    });
+    await click(dashboard,'start-block');
+    await heading(dashboard,/Recall practice/);
+    await dashboardContext.close();
     const context=await browser.newContext({viewport:{width:1280,height:900},acceptDownloads:true});
     const page=await context.newPage(),errors=[];
     page.on('pageerror',error=>errors.push(error.message));
