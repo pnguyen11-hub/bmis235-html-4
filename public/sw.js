@@ -24,8 +24,13 @@ self.addEventListener('install',event=>event.waitUntil((async()=>{
   }
 })()));
 self.addEventListener('activate',event=>event.waitUntil((async()=>{
-  const names=await caches.keys();await Promise.all(names.filter(n=>n.startsWith('studyflow-shell-')&&n!==CACHE).map(n=>caches.delete(n)));await self.clients.claim();
+  const names=await caches.keys();await Promise.all(names.filter(n=>n.startsWith('studyflow-shell-')&&n!==CACHE).map(n=>caches.delete(n)));
 })()));
+// A loaded page requests control after activation. Claiming during activation
+// can delay a navigation that starts while the old worker is being replaced.
+self.addEventListener('message',event=>{
+  if(event.data==='studyflow-claim')event.waitUntil(self.clients.claim());
+});
 self.addEventListener('fetch',event=>{
   if(event.request.method!=='GET')return;
   const url=new URL(event.request.url);if(url.origin!==self.location.origin)return;

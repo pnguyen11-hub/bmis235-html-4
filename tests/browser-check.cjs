@@ -47,9 +47,10 @@ const saved=p=>p.locator('#modal').waitFor({state:'hidden'});
       await cp(current,webRoot,{recursive:true});
       await page.evaluate(async()=>(await navigator.serviceWorker.getRegistration()).update());
       await page.waitForFunction(async()=>Boolean((await navigator.serviceWorker.getRegistration()).waiting));
+      console.log('StudyFlow 1.1 installed. Closing the 1.0 tab to allow activation.');
       await page.close();
       page=await previous.newPage();
-      await page.goto(host+'/app.html#dashboard');
+      await page.goto(host+'/app.html#dashboard',{waitUntil:'domcontentloaded'});
       await page.waitForFunction(async()=>UI.s?.attempts.some(a=>a.id==='legacy-check')&&
         (await caches.keys()).includes('studyflow-shell-1.1.0')&&!(await caches.keys()).includes('studyflow-shell-1.0.0'));
       assert.equal(await page.evaluate(async()=>(await Store.personal('migration-test-key')).courses[0].name),'Legacy private course');

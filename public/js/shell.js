@@ -8,5 +8,8 @@ function networkStatus(){
 window.addEventListener('online',networkStatus);window.addEventListener('offline',networkStatus);networkStatus();
 if('serviceWorker' in navigator&&location.protocol!=='file:'){
   navigator.serviceWorker.addEventListener('controllerchange',networkStatus);
-  navigator.serviceWorker.register('./sw.js').then(()=>navigator.serviceWorker.ready).then(networkStatus).catch(()=>{const el=document.getElementById('connection');if(el)el.textContent='Offline setup unavailable';});
+  navigator.serviceWorker.register('./sw.js').then(()=>navigator.serviceWorker.ready).then(registration=>{
+    if(!navigator.serviceWorker.controller)registration.active?.postMessage('studyflow-claim');
+    networkStatus();
+  }).catch(()=>{const el=document.getElementById('connection');if(el)el.textContent='Offline setup unavailable';});
 }
