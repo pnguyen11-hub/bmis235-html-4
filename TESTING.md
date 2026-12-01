@@ -2,6 +2,14 @@
 
 ## Current record
 
+### Version 1.1 test run
+
+- 32 tests pass for answer validation, study intervals, planning limits, date ranges, old records and the offline cache. The journal tests include the $150 answer to the $125 sample, wrong sides, missing and extra accounts, unbalanced amounts, and valid split lines.
+- 39 local Chromium checks on macOS cover the assignment home, themes, the collapsible desktop sidebar, planner edits, journal feedback and retries, mistake categories, adding two files at once, saved courses, phone and tablet widths, guest isolation, and the encrypted backup API.
+- The hosted Chromium browser test used a real service worker on localhost, then disabled the network and reopened the app in a new tab. It passed offline navigation, review and scheduling, planner edits, backup downloads and imports, workspace isolation, and the phone layout.
+- A separate browser case started from the actual Version 1.0 files, saved a guest answer and an encrypted personal course, updated to Version 1.1, and reopened both records. A dashboard shortcut test also verified that a study block starts working before the planner has been opened. [GitHub Actions results](https://github.com/pnguyen11-hub/bmis235-html-4/actions/runs/46603392764)
+- The assignment still needs the student's course accuracy check, independent writing and real classmate feedback. Sample results show how the app works. A physical iPhone, screen reader and drag-and-drop with the system file manager remain unchecked.
+
 ### Version 1 test run
 
 - **23 automated tests passed.** They cover journal entries, numeric and short answers, review dates, retry history, planning windows and deadlines, backup validation and the offline shell under simulated network failure. HTML references, manifest icons and the service worker asset list resolved.

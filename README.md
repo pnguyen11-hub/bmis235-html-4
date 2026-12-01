@@ -6,7 +6,7 @@ StudyFlow is a personal study tool for university courses. It is designed around
 
 ## Project status
 
-This branch contains the runnable Version 1 site. It includes a weekly planner, review, course library, mistake notebook, analytics, backups and two workspaces. The personal workspace stays on the current device and uses a passphrase. Cloudflare hosting and assignment testing are pending.
+StudyFlow 1.1 adds detailed journal entry feedback, a searchable mistake notebook, multiple daily study periods, recommendations for topics without practice questions, and date filters for learning analytics. The current live site is [StudyFlow on Cloudflare Pages](https://bmis235-html-4-56u.pages.dev/). Release test results are in [TESTING.md](TESTING.md).
 
 | Document | What to use it for |
 | --- | --- |
@@ -33,18 +33,15 @@ python3 -m http.server 8000 --bind 127.0.0.1 --directory public
 
 Open [StudyFlow on your computer](http://localhost:8000). Open the workspace to try the guest Accounting course or create your own space from Settings. Use the same address each time to see your saved work. On HTTPS or localhost, wait for **Offline ready** before disconnecting. Export a backup before clearing browser data or switching addresses.
 
-Use Node.js 22 or later to run `node --test` from the repository root. The website itself needs no package install or API key. See [the test record](TESTING.md) for verified behavior.
+Use Node.js 22 or later to run `node --test` from the repository root. The website itself needs no package install or API key. See [the test record](TESTING.md) for verified behavior. To repeat the browser test, install Playwright locally, run `npx playwright install chromium`, then run `node tests/browser-check.cjs`.
 
 ## Cloudflare deployment
 
-The site is set up for Cloudflare Pages. The `public` directory contains the full deployable site. The Pages configuration is in `wrangler.toml`. Use these steps for Git deployment.
+The existing Pages project builds from `studyflow-v1-foundation`. Its build output is `public` and its build command is `exit 0`. Use the temporary QA branch to test releases before updating the deployed branch. The project uses static assets and needs no API keys or paid services.
 
-1. Open Workers & Pages in Cloudflare, choose Pages, and import this GitHub repository. Reuse an existing Pages project if one is already connected.
-2. Set the production branch to `main`, select no framework preset, use `exit 0` for the build command and `public` for the build output directory. Leave the repository root as the root directory. The assignment page must be `public/index.html`.
-3. Enable a preview of the development branch. Test both tools at the preview URL and use only sample files there. Personal records belong to the origin where they were created.
-4. After the owner's merge approval and a successful production deploy, open the actual HTTPS `.pages.dev` URL in a fresh browser. Follow both tool links and complete the offline test. Record the exact address and tested commit here before submission.
+### Updating from Version 1.0
 
-Version 1 needs access to the owner's Cloudflare Pages project and GitHub repo for deployment. It needs no paid AI service or backend secrets. Keep access tokens, class materials, backups and study history out of this public repo.
+Use the same website address and browser profile to keep your data. StudyFlow 1.1 reads the same guest and personal databases and accepts existing backups. Availability uses your original study window until you save new periods. Backups and personal data still use the existing passphrase. If the old screen is still open after a release, finish the session and close all StudyFlow tabs, then reopen the site while online.
 
 [Cloudflare static HTML guide](https://developers.cloudflare.com/pages/framework-guides/deploy-anything/) · [Branch previews](https://developers.cloudflare.com/pages/configuration/preview-deployments/)
 

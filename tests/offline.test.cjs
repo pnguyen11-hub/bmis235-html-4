@@ -26,7 +26,7 @@ function worker({missing}={}){
     if(path.endsWith('.html'))Object.defineProperty(response,'redirected',{value:true});
     return response;
   }});
-  const event=(name,request)=>{let promise;handlers[name]({request,waitUntil:p=>promise=p,respondWith:p=>promise=p});return promise;};
+  const event=(name,request)=>{let promise;handlers[name]({request,data:request,waitUntil:p=>promise=p,respondWith:p=>promise=p});return promise;};
   const navigate=path=>event('fetch',{method:'GET',mode:'navigate',url:scope+path});
   return {event,navigate,db,calls,goOffline:()=>offline=true};
 }
@@ -38,6 +38,8 @@ test('offline navigation serves the home, clean routes and a deep link',async()=
   await w.event('activate');
   assert.equal(w.db.has('studyflow-shell-older'),false);
   assert.equal(w.db.has('other-project'),true);
+  assert.deepEqual(w.calls,[]);
+  await w.event('message','studyflow-claim');
   assert.deepEqual(w.calls,['claim']);
   w.goOffline();
   assert.equal(await (await w.navigate('')).text(),'/index.html');

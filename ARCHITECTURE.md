@@ -1,6 +1,6 @@
 # Version 1 architecture
 
-Version 1 uses the static layout below. The data layer saves each workspace as a versioned record in IndexedDB. The dashboard, planner and review share that record.
+Versions 1.0 and 1.1 use the static layout below. The data layer saves each workspace as a versioned record in IndexedDB. The dashboard, planner and review share that record.
 
 ## Runtime and page layout
 
@@ -66,6 +66,14 @@ Exports contain one selected workspace, a schema version, records, source versio
 The service worker caches only an explicit list of public shell assets. Give each release its own cache. Install the whole shell before reporting offline readiness, and retain current study data on updates. A failed new cache leaves the previous shell usable. Handle deep links and reloads on the assignment and app routes. Cache keys and requests must never contain private prompts, files or answers. HTTPS or localhost is needed for service workers. Browsers may clear stored data, so expose export and storage status.
 
 [IndexedDB](https://developer.mozilla.org/en-US/docs/Web/API/IndexedDB_API/Using_IndexedDB) · [Browser storage limits](https://developer.mozilla.org/en-US/docs/Web/API/Storage_API/Storage_quotas_and_eviction_criteria) · [Service workers](https://developer.mozilla.org/en-US/docs/Web/API/ServiceWorkerGlobalScope) · [Web Crypto key derivation](https://developer.mozilla.org/en-US/docs/Web/API/SubtleCrypto/deriveKey) · [AES-GCM parameters](https://developer.mozilla.org/en-US/docs/Web/API/AesGcmParams)
+
+## Version 1.1 data compatibility
+
+The database names, workspace schema version and encrypted backup envelope stay at Version 1. Old records are read as written. The planner uses the old single time window when there are no per-day periods. The default review budget is 15 minutes until the user chooses one. The analytics view converts older fractional minutes to seconds. New sessions track active time separately from time spent answering.
+
+Journal checks group split lines by account and debit or credit side, then compare integer cents. Old miss details are recomputed from the answers and keys already saved. The app keeps detected answer errors separate from user-entered mistake categories. A mistake can clear after a successful independent delayed review or after independent success in two later sessions. A new miss reopens it. Sample question variations use fixed, local Accounting rules, with recalculated keys.
+
+The public shell cache advances to `studyflow-shell-1.1.0`. The new worker fills it before activation and removes the old shell only after the update takes effect. IndexedDB remains outside the cache.
 
 ## Later services
 

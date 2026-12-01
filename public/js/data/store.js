@@ -60,7 +60,13 @@ globalThis.Store=(()=>{
     for(const x of s.sessions)if(!num(x.end)||!range(x.minutes,0,1440)||!ids.topics.has(x.topic))bad();
     const p=s.prefs,clock=v=>str(v)&&/^([01]\d|2[0-3]):[0-5]\d$/.test(v);
     if(!Array.isArray(p.weekly)||p.weekly.length!==7||p.weekly.some(n=>!Number.isInteger(n)||!range(n,0,1440))||![p.start,p.end,p.bed].every(clock)||!p.overrides||typeof p.overrides!=='object'||Array.isArray(p.overrides)||!['system','dark','light'].includes(p.theme))bad();
-    for(const [d,o] of Object.entries(p.overrides))if(!validDate(d)||!o||!range(o.minutes,0,1440)||o.start&&!clock(o.start)||o.end&&!clock(o.end))bad();
+    const periods=rows=>Array.isArray(rows)&&rows.length<=12&&rows.every(
+      r=>Array.isArray(r)&&r.length===2&&r.every(clock)&&r[0]<r[1]
+    );
+    if(p.periods!==undefined&&(!Array.isArray(p.periods)||p.periods.length!==7||!p.periods.every(periods)))bad();
+    if(p.defaultDuration!==undefined&&(!Number.isInteger(p.defaultDuration)||!range(p.defaultDuration,1,240)))bad();
+    if(s.sessions.some(x=>x.activeSeconds!==undefined&&!range(x.activeSeconds,0,86400)))bad();
+    for(const [d,o] of Object.entries(p.overrides))if(!validDate(d)||!o||!range(o.minutes,0,1440)||o.start&&!clock(o.start)||o.end&&!clock(o.end)||o.periods!==undefined&&!periods(o.periods))bad();
     return s;
   }
   async function write(state,expected=revision){

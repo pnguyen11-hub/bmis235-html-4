@@ -2,7 +2,7 @@
 
 ## Current position
 
-Version 1 runs from the development branch. The student approved implementation with placeholders for independent writing. Actual course verification, student use, classmate feedback, a change based on that feedback, and the Cloudflare release are tracked in [TESTING.md](TESTING.md).
+Version 1.0 is live on Cloudflare Pages. Version 1.1 improves journal feedback, planner availability, course organization, review sessions, and analytics on the same foundation. [TESTING.md](TESTING.md) tracks release checks and the remaining assignment evidence.
 ## Version 1 — Works on one device
 
 | Order | Deliverable | Ready when |
