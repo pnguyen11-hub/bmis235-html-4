@@ -184,7 +184,11 @@ globalThis.Study = (() => {
     if(!a.length)return s.sessions.some(x=>x.topic===t&&x.minutes>0)?'Learning':'Not studied';
     if(items.some(i=>i.schedule&&(i.schedule.due<=now||i.schedule.streak===0))||a.some(row=>row.correct===false&&items.some(i=>i.id===row.item&&i.revision===row.revision)&&!mistakeResolved(s,row)))return 'Review needed';
     const independent=a.filter(x=>x.correct===true&&!x.hinted&&x.first);
-    if(new Set(independent.map(x=>x.item)).size>=2&&new Set(independent.map(x=>x.session)).size>=2&&independent.some(x=>x.delayed))return 'Strong';
+    const scored=a.filter(x=>x.first&&!x.hinted&&x.correct!==null);
+    const types=new Set(items.map(i=>i.type));
+    const correctTypes=new Set(independent.map(x=>items.find(i=>i.id===x.item)?.type).filter(Boolean));
+    if(scored.length>=3&&independent.length/scored.length>=.75&&new Set(independent.map(x=>x.item)).size>=2&&
+      new Set(independent.map(x=>x.session)).size>=2&&independent.some(x=>x.delayed)&&(types.size<2||correctTypes.size>=2))return 'Strong';
     return independent.length?'Practicing':'Learning';
   }
   function recordAttempt(s,item,input,result,options){

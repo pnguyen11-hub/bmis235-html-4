@@ -180,6 +180,8 @@
     const data={...s,attempts};
     const done=planned.filter(t=>t.done&&(!t.completedAt||t.completedAt<range.end&&t.completedAt>=range.start)).length;
     const exams=s.exams.filter(e=>!analyticsCourse||e.course===analyticsCourse);
+    const plan=Planner.build(s);
+    const now=Date.now();
     return heading('Learning history','Learning analytics','Compare study time and practice across date ranges.')+
       searchBox('analytics-filters',courseSelect(s,analyticsCourse)+select('range','Date range',Object.entries({today:'Today',7:'Last 7 days',30:'Last 30 days',week:'This week',last:'Last week',custom:'Custom range'}).map(([k,v])=>option(k,v,rangeKey)).join(''),'data-change="analytics-range"')+
         (rangeKey==='custom'?input('from','From',from,'date','')+input('to','Through',to,'date',''):'')+
@@ -196,11 +198,17 @@
       '<section class="panel"><h2>By topic</h2>'+topicRows(data,topics)+'</section>'+
       '<section class="panel"><h2>Exam preparation</h2>'+(exams.map(e=>{
         const evidence=UI.examEvidence(s,e),scope=new Set(evidence.topics.map(t=>t.id)),practice=base.filter(a=>scope.has(a.topic)&&a.now<=e.when);
-        const remaining=Planner.build(s).unfinished.filter(b=>b.exam===e.id).reduce((n,b)=>n+b.left,0);
-        return '<div class="list-row"><div><strong>'+esc(e.name)+'</strong><p>'+evidence.practiced.length+' of '+evidence.topics.length+' topics practiced · '+
+        const remaining=plan.unfinished.filter(b=>b.exam===e.id);
+        const scheduled=plan.days.flatMap(d=>d.blocks).filter(b=>b.exam===e.id);
+        const until=Math.ceil((e.when-now)/Study.day);
+        const date=e.when<=now?'Past exam':until<=1?'Within 24 hours':until+' days left';
+        return '<div class="list-row"><div><strong>'+esc(e.name)+'</strong> <span class="badge">'+date+'</span><p>'+evidence.practiced.length+' of '+evidence.topics.length+' topics practiced · '+
           evidence.weak.length+' need review · '+evidence.unstudied.length+' unstudied</p><p>'+
           (practice.length?'First practice '+UI.date(practice.reduce((min,a)=>Math.min(min,a.now),Infinity)):'No practice recorded')+
-          (remaining?' · '+remaining+' min outside the plan':'')+(e.grade==null?'':' · Entered grade '+e.grade+'%')+'</p></div>'+btn('Edit','edit-exam',e.id)+'</div>';
+          (e.grade==null?'':' · Entered grade '+e.grade+'%')+'</p><details><summary>Covered topics and remaining work</summary>'+
+          (evidence.topics.map(t=>'<p>'+esc(t.name)+' · '+esc(Study.topicStatus(s,t.id))+'</p>').join('')||'<p>No topics added.</p>')+
+          (scheduled.length?'<p>'+scheduled.reduce((n,b)=>n+b.minutes,0)+' min in the current plan.</p>':'')+
+          remaining.map(b=>'<p>'+esc(b.name)+' · '+b.left+' min outside the current plan</p>').join('')+'</details></div>'+btn('Edit','edit-exam',e.id)+'</div>';
       }).join('')||'<p class="muted">Add an exam in the planner to track preparation.</p>')+'</section>';
   };
 })();

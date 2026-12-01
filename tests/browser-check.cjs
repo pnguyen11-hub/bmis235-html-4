@@ -2,10 +2,10 @@
 const { chromium } = require('playwright');
 const { spawn } = require('node:child_process');
 const { once } = require('node:events');
-const { readFile, mkdtemp, rm } = require('node:fs/promises');
+const { cp, readFile, mkdtemp, rm } = require('node:fs/promises');
 const { setTimeout: wait } = require('node:timers/promises');
 const { tmpdir } = require('node:os');
-const { join } = require('node:path');
+const { join, resolve } = require('node:path');
 const assert = require('node:assert/strict');
 
 const host='http://127.0.0.1:8765';
@@ -17,8 +17,10 @@ const navigate=(p,route)=>p.locator('#nav a[href="#'+route+'"]').click();
 const saved=p=>p.locator('#modal').waitFor({state:'hidden'});
 
 (async()=>{
-  const server=spawn('python3',['-m','http.server','8765','--bind','127.0.0.1','--directory','public'],{stdio:'ignore'});
   const scratch=await mkdtemp(join(tmpdir(),'studyflow-check-'));
+  const webRoot=join(scratch,'public'),baseline=process.env.STUDYFLOW_BASELINE,current=resolve('public');
+  await cp(baseline||current,webRoot,{recursive:true});
+  const server=spawn('python3',['-m','http.server','8765','--bind','127.0.0.1','--directory',webRoot],{stdio:'ignore'});
   let browser;
   try{
     for(let tries=0;tries<30;tries++){
@@ -27,6 +29,33 @@ const saved=p=>p.locator('#modal').waitFor({state:'hidden'});
       await wait(150);
     }
     browser=await chromium.launch();
+    if(baseline){
+      const previous=await browser.newContext();
+      let page=await previous.newPage();
+      await page.goto(host+'/app.html#dashboard');
+      await page.waitForFunction(()=>navigator.serviceWorker.controller&&UI.s);
+      await page.evaluate(async()=>{
+        await UI.save(s=>{
+          const item=s.items.find(i=>i.id==='insurance');
+          Study.recordAttempt(s,item,'100',Study.grade(item,'100'),{id:'legacy-check',session:'legacy-session',now:Date.now(),hinted:false,seconds:11});
+        });
+        const data=await Store.personal('migration-test-key');
+        data.courses.push(Study.record({name:'Legacy private course',priority:2}));
+        await Store.write(data);
+      });
+      await wait(1100);
+      await cp(current,webRoot,{recursive:true});
+      await page.evaluate(async()=>(await navigator.serviceWorker.getRegistration()).update());
+      await page.waitForFunction(async()=>Boolean((await navigator.serviceWorker.getRegistration()).waiting));
+      await page.close();
+      page=await previous.newPage();
+      await page.goto(host+'/app.html#dashboard');
+      await page.waitForFunction(async()=>UI.s?.attempts.some(a=>a.id==='legacy-check')&&
+        (await caches.keys()).includes('studyflow-shell-1.1.0')&&!(await caches.keys()).includes('studyflow-shell-1.0.0'));
+      assert.equal(await page.evaluate(async()=>(await Store.personal('migration-test-key')).courses[0].name),'Legacy private course');
+      await previous.close();
+      console.log('Passed: real service worker update from 1.0 to 1.1 preserves guest review history and encrypted personal data.');
+    }
     const context=await browser.newContext({viewport:{width:1280,height:900},acceptDownloads:true});
     const page=await context.newPage(),errors=[];
     page.on('pageerror',error=>errors.push(error.message));
@@ -116,7 +145,7 @@ const saved=p=>p.locator('#modal').waitFor({state:'hidden'});
     console.log('Passed: Accounting feedback, review summary, offline reopen and navigation, planner edit, scheduled review, file backup and restore, private workspace isolation, and phone layout.');
   } finally {
     await browser?.close();
-    if(server.exitCode===null){server.kill();await once(server,'exit');}
+    if(server.exitCode===null&&server.pid){server.kill();await once(server,'exit');}
     await rm(scratch,{recursive:true,force:true});
   }
 })().catch(error=>{console.error(error);process.exitCode=1;});

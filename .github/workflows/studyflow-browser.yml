@@ -10,6 +10,8 @@ jobs:
     timeout-minutes: 10
     steps:
       - uses: actions/checkout@v6
+        with:
+          fetch-depth: 0
       - uses: actions/setup-node@v6
         with:
           node-version: 24
@@ -20,4 +22,7 @@ jobs:
           npm install --no-save --no-package-lock playwright@1.52.0
           npx playwright install --with-deps chromium
       - name: Check guest, personal and offline behavior
-        run: node tests/browser-check.cjs
+        run: |
+          baseline="$(mktemp -d)"
+          git archive efa11d86bc7e50382adfa4bc6af7729a68da197b public | tar -x -C "$baseline"
+          STUDYFLOW_BASELINE="$baseline/public" node tests/browser-check.cjs
