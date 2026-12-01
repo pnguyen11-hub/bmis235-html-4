@@ -1,17 +1,84 @@
 <!doctype html>
 <html lang="en" data-theme="system"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#172D48"><meta name="description" content="Plan study time and practice active recall with StudyFlow."><title>StudyFlow · Study project</title><link rel="icon" href="assets/favicon.svg"><link rel="apple-touch-icon" href="assets/icon-192.png"><link rel="manifest" href="manifest.webmanifest"><link rel="stylesheet" href="style.css"><script defer src="js/shell.js"></script></head>
-<body class="home"><a class="skip" href="#main">Skip to content</a>
-<header class="home-nav"><a class="brand" href="index.html"><img src="assets/favicon.svg" alt="">StudyFlow</a><nav aria-label="Home"><a href="#tools">Study tools</a><a href="#results">Reflection</a><a class="button primary" href="app.html#dashboard">Open workspace</a></nav></header>
+<body class="home">
+<a class="skip" href="#main">Skip to content</a>
 <main class="home-main" id="main">
-<section class="hero"><div class="hero-body"><p class="eyebrow">BMIS 235 · Study project</p><h1>The problem</h1><p class="lead">Learn smarter. Remember longer.</p></div><img class="art" src="assets/study-desk.svg" alt=""></section>
-<div class="problem-grid"><div class="placeholder"><h2>The problem</h2><p>Student’s problem statement goes here.</p></div><div class="placeholder"><h2>How I know it’s real</h2><p>Student’s evidence goes here.</p></div><div class="placeholder"><h2>What “fixed” looks like</h2><p>Student’s success criteria go here.</p></div></div>
-<section id="tools"><div class="section-head"><div><p class="eyebrow">Study workspace</p><h2>My tools</h2></div></div><div class="grid two">
-<article class="panel"><p class="eyebrow">Plan</p><h3>Smart Study Planner</h3><p>Fit review and practice into the time you have before your exam and bedtime.</p><a class="button primary" href="app.html#planner">Open planner</a></article>
-<article class="panel"><p class="eyebrow">Practice</p><h3>Smart Review</h3><p>Try a question from memory, check your answer and see when to review it again.</p><a class="button primary" href="app.html#review">Open review</a></article></div>
-<div class="toolbar"><a href="app.html#courses">My courses</a><a href="app.html#mistakes">Mistake notebook</a><a href="app.html#analytics">Learning analytics</a><a href="app.html#dashboard">Dashboard</a><a href="app.html#settings">Workspace settings</a></div></section>
-<section id="results"><p class="eyebrow">Testing and reflection</p><h2>Did it work?</h2><div class="grid two">
-<div class="placeholder"><h3>How I used it</h3><p>Student’s study record goes here.</p></div>
-<div class="placeholder"><h3>Did it fix the problem? How do I know?</h3><p>Student’s results go here.</p></div>
-<div class="placeholder"><h3>Tested by a classmate, and what I changed</h3><p>Classmate’s first name, feedback and the change go here.</p></div>
-<div class="placeholder"><h3>What I decided vs. what AI built</h3><p>Student’s reflection goes here.</p></div></div></section></main>
-<footer class="home-main">StudyFlow · BMIS 235</footer></body></html>
+  <section id="problem" aria-labelledby="problem-title" class="panel">
+    <h1 id="problem-title">The problem</h1>
+    <p><strong>The problem:</strong> In ACCT 260, I often end up teaching myself the material at home and trying to learn several chapters in the last few days before an exam. Even when I do well, I want a way to study that feels less rushed and is easier to keep up with.</p>
+    <p><strong>How I know it’s real:</strong> My usual routine for a Thursday Accounting exam is to learn one chapter and finish its homework on Monday, do the same for another chapter on Tuesday, and review both on Wednesday. That leaves very little time to revisit anything I have forgotten.</p>
+    <p><strong>What “fixed” looks like:</strong> I want to start reviewing earlier, answer Accounting questions from memory on more than one day, finish my planned study tasks before bedtime, and keep track of whether I remember the material at the next review.</p>
+    <p class="muted"><small>AI-assisted working draft based on my previously described study routine. Student wording and success criteria still need independent confirmation before submission.</small></p>
+  </section>
+
+  <section id="tools" aria-labelledby="tools-title">
+    <div class="section-head">
+      <div><p class="eyebrow">StudyFlow · BMIS 235</p><h2 id="tools-title">My tools</h2><p>Learn smarter. Remember longer.</p></div>
+      <a class="button primary" href="app.html#dashboard">Open workspace</a>
+    </div>
+    <div class="grid two">
+      <article class="panel">
+        <p class="eyebrow">Plan</p><h3>Smart Study Planner</h3>
+        <p>Helps spread learning and review across the days before an exam, using available study time and a bedtime limit.</p>
+        <a class="button primary" href="app.html#planner">Open planner</a>
+      </article>
+      <article class="panel">
+        <p class="eyebrow">Practice</p><h3>Smart Review</h3>
+        <p>Practices Accounting from memory instead of just rereading notes, checks answers, and schedules later reviews.</p>
+        <a class="button primary" href="app.html#review">Open review</a>
+      </article>
+      <article class="panel">
+        <p class="eyebrow">Improve</p><h3>Mistake Notebook</h3>
+        <p>Keeps incorrect answers in one place so difficult concepts can be revisited instead of forgotten after practice.</p>
+        <a class="button secondary" href="app.html#mistakes">Open mistakes</a>
+      </article>
+      <article class="panel">
+        <p class="eyebrow">Reflect</p><h3>Learning Analytics</h3>
+        <p>Shows practice results and review history so progress can be judged by learning, not just time spent.</p>
+        <a class="button secondary" href="app.html#analytics">Open analytics</a>
+      </article>
+      <article class="panel">
+        <p class="eyebrow">Organize</p><h3>My Courses</h3>
+        <p>Keeps chapters, topics and study materials together so it is easier to find what needs attention.</p>
+        <a class="button secondary" href="app.html#courses">Open courses</a>
+      </article>
+      <article class="panel">
+        <p class="eyebrow">Overview</p><h3>Dashboard</h3>
+        <p>Brings upcoming exams, study activities and due reviews together in one place.</p>
+        <a class="button secondary" href="app.html#dashboard">Open dashboard</a>
+      </article>
+      <article class="panel">
+        <p class="eyebrow">Preferences</p><h3>Workspace Settings</h3>
+        <p>Adjusts availability, bedtime and appearance, and manages local study records.</p>
+        <a class="button secondary" href="app.html#settings">Open settings</a>
+      </article>
+    </div>
+  </section>
+
+  <section id="results" aria-labelledby="results-title">
+    <h2 id="results-title">Did it work?</h2>
+    <p class="muted"><small>Testing record from November 30–December 1, 2026. The results below describe a technical demonstration; real study outcomes, independent student wording and classmate feedback are still pending.</small></p>
+    <div class="grid two">
+      <article class="panel"><h3>How I used it</h3>
+        <p>During the first website test, I deliberately entered $150 instead of $125 for a cash service journal entry. StudyFlow rejected the answer and saved the mistake, but its explanation was too general. After the update, I tested a supplies purchase with several incorrect entries and answered a monthly insurance expense question correctly. The tool accepted $100 as the correct expense for a $1,200 policy covering 12 months.</p>
+        <p><strong>Still needed:</strong> A real course study session and its results.</p>
+      </article>
+      <article class="panel"><h3>Did it fix the problem? How do I know?</h3>
+        <p>The updated website now identifies missing accounts, wrong debit or credit sides, incorrect amounts, unnecessary accounts and unbalanced entries. It also recommended reviewing journal entries at 8:00 AM rather than studying after midnight. Analytics recorded three attempts, one correct first attempt (33%), two missed answers, 37 seconds of study time, 27 seconds answering, and two of three topics practiced. The deliberately incorrect answers were part of testing, not a measure of my Accounting knowledge. These results show that the tools work, but do not yet prove better long-term retention or less cramming.</p>
+        <p><strong>Still needed:</strong> Compare real study results with the success criteria above and personally check the tools against class materials.</p>
+      </article>
+      <article class="panel"><h3>Tested by a classmate, and what I changed</h3>
+        <p><strong>Classmate:</strong> Not yet confirmed.</p>
+        <p>The first version gave broad feedback even when only the amounts were wrong. After reviewing it, I requested five improvements: more precise Accounting feedback, more useful dashboard recommendations, better scheduling and sleep protection, clearer analytics, and a more compact layout. Version 1.1 now shows the original and expected entries side by side, identifies individual errors, recommends a morning study session, and reports short study times in seconds instead of zero minutes. These changes were confirmed in the live guest workspace.</p>
+        <p><strong>Still needed:</strong> Actual classmate feedback and a confirmed change based on that feedback. The changes above came from the initial project review and are not attributed to a classmate.</p>
+      </article>
+      <article class="panel"><h3>What I decided vs. what AI built</h3>
+        <p>The project was based on my study routine and my preference for practice, repeated review and realistic planning that protects sleep. AI helped develop the website, design the interface, implement the tools, review the code and prepare this working draft.</p>
+        <p><strong>Still needed:</strong> My own final account of the decisions, testing and results.</p>
+      </article>
+    </div>
+  </section>
+</main>
+<footer class="home-main">StudyFlow · BMIS 235</footer>
+</body>
+</html>
